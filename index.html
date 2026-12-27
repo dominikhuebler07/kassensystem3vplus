@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Meine Kasse</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#c4122f">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meine Kasse">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Rubik;src:url(rubik.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0d12);--soft:light-dark(#f6eef0,#2b171e);--line:light-dark(#e5d5d9,#472a33);--ink:light-dark(#24090f,#fff3f0);--mut:light-dark(#75565e,#c9a9b0);--red:#c4122f;--redt:light-dark(#b00f29,#ff8797);--gelb:#ffc62b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main,.in{max-width:720px;margin:0 auto}
+main{padding:12px 14px 120px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+input,select{width:100%;height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+label{display:block;font-size:14px;color:var(--mut);margin-top:12px}label input,label select{margin-top:4px;color:var(--ink);font-size:16px}
+h2{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut);font-size:14px}
+.btn{min-height:50px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;padding:0 18px;width:100%}
+.btn.y{background:var(--gelb);color:#24090f}.btn.s{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.45}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;position:sticky;top:0;z-index:5}
+nav{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{height:54px;font-weight:500;color:#ffdbe0;border-bottom:4px solid transparent}
+nav button[aria-selected=true]{color:#fff;font-weight:800;border-color:var(--gelb)}
+</style>
+<header><nav class="in" role="tablist" aria-label="Bereiche">
+<button role="tab" data-tab="verkauf" aria-selected="true">Verkauf</button>
+<button role="tab" data-tab="umsatz" aria-selected="false">Umsatz</button>
+<button role="tab" data-tab="lager" aria-selected="false">Lager</button>
+<button role="tab" data-tab="artikel" aria-selected="false">Artikel</button></nav></header>
+<main>
+<style>
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.cat{border-radius:16px;padding:14px;min-height:128px;text-align:left;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:17px;line-height:1.15;hyphens:auto;overflow-wrap:break-word}
+.cat svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cat small{display:block;font-weight:400;font-size:14px;margin-top:3px}
+.head{display:flex;align-items:center;gap:8px;margin:12px 0 4px}
+.back{width:48px;height:48px;border-radius:12px;background:var(--soft);font-size:24px;flex:none}
+.p{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.p .add{flex:1;display:flex;align-items:center;gap:12px;padding:9px 0;text-align:left;min-height:74px}
+.p .add:active{background:var(--soft)}
+.pic{width:56px;height:56px;border-radius:10px;flex:none;background:var(--soft) center/800% auto;display:grid;place-items:center;font-weight:800;color:var(--redt);font-size:20px}
+.t b{display:block;font-weight:500;overflow-wrap:anywhere}.t .num{color:var(--mut)}
+.q{display:flex;align-items:center;flex:none}
+.q button{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:22px;font-weight:700;line-height:1}
+.q span{min-width:34px;text-align:center;font-weight:800;font-size:18px}
+.leer{text-align:center;padding:40px 16px}
+</style>
+<section id="verkauf">
+<input id="suche" type="search" placeholder="Artikel suchen" aria-label="Artikel suchen" autocomplete="off">
+<div id="vk"></div></section>
+<style>
+.sum{background:var(--red);color:#fff;border-radius:18px;padding:18px;margin-top:12px}
+.sum strong{display:block;font-size:46px;line-height:1.1;font-weight:800}
+.sum div{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;min-height:52px}
+.foto{display:flex;gap:14px;align-items:center;margin-top:8px}.foto .pic{width:96px;height:96px;border-radius:16px;font-size:36px}.foto label{position:relative;flex:1;margin:0;display:grid;place-items:center;font-size:16px;color:var(--ink);cursor:pointer}.foto input{position:absolute;inset:0;margin:0;height:100%;opacity:0;cursor:pointer}.foto label:focus-within{outline:3px solid var(--gelb);outline-offset:2px}
+.rot,.t .rot{color:var(--redt);font-weight:700}.lz{font-size:26px;font-weight:800}
+.tg{display:flex;justify-content:space-between;align-items:center;background:var(--gelb);color:#24090f;border-radius:18px;padding:14px 18px;margin-top:10px;font-weight:500}.tg b{font-size:28px}.tg small{font-size:14px;font-weight:400}
+.void{text-decoration:line-through;opacity:.6}
+h3{margin:26px 0 4px;font-size:18px}
+</style>
+<section id="umsatz" hidden>
+<input type="date" id="tag" aria-label="Tag wählen"><div id="um"></div></section>
+<section id="lager" hidden><div id="lg"></div></section>
+<section id="artikel" hidden>
+<button class="btn" id="neu">Neuer Artikel</button><div id="al"></div>
+<h3>Sicherung</h3><p class="mut" style="margin:4px 0 0">Alle Verkäufe, Artikel, Bilder und dein Lagerbestand in einer Datei. Mach das regelmäßig, denn die Daten liegen nur auf diesem Handy.</p>
+<div class="pair"><button class="btn" id="bsich">Sicherung speichern</button><label class="btn s" style="margin:0;display:grid;place-items:center;position:relative;font-size:16px;color:var(--ink);text-align:center">Sicherung laden<input id="blad" type="file" accept=".json,application/json" style="position:absolute;inset:0;height:100%;opacity:0;margin:0"></label></div></section>
+<p class="mut" id="status" role="status"></p>
+</main>
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px max(12px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:6}
+#bar button{display:flex;justify-content:space-between;align-items:center;height:60px;font-size:18px;max-width:720px;margin:0 auto}
+dialog{border:0;padding:18px 16px max(18px,env(safe-area-inset-bottom));width:100%;max-width:560px;margin:auto auto 0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#1b0d12b0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.x{width:44px;height:44px;font-size:26px;background:var(--soft);border-radius:12px}
+.big{font-size:40px;font-weight:800;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:46px;padding:0 14px;border-radius:12px;background:var(--soft);font-weight:500}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.line{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.line .t{flex:1}
+.ret{background:var(--gelb);color:#24090f;border-radius:14px;padding:12px 16px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:500}
+.ret b{font-size:28px}
+#klein .frag{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;margin-top:8px;background:var(--soft);min-height:60px}
+#klein .frag:first-of-type{background:#1d7440;color:#fff}#klein .frag:first-of-type .mut{color:#d9f2e0}
+#klein .frag b{font-size:18px}#klein .frag i{font-style:normal;font-weight:700;flex:none}#klein p{margin:14px 0 0;font-weight:700}
+#unten{position:sticky;bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));background:var(--bg);padding:1px 0 14px;margin-top:4px}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:9;max-width:90vw}
+</style>
+<div id="bar"><button class="btn" id="korbauf"><span id="bn">Warenkorb leer</span><span id="bs" class="num">€ 0,00</span></button></div>
+<dialog id="dlg" aria-label="Dialog"><div id="dc"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="eigen.js"></script><script src="produkte.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=c=>(c<0?'−':'')+'€ '+(Math.abs(c)/100).toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}).replace(/[\s\u00a0\u202f]/g,'.');
+const cent=s=>{s=String(s).replace(/[€\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return /^\d+(\.\d{1,2})?$/.test(s)?Math.round(+s*100):null};
+const KAT=[
+['batterien','Batterien','#a80f28','<path d="M8 22l16-7 16 7v16l-16 7-16-7zM8 22l16 7 16-7M24 29v16M16 10V4M24 9V2M32 10V4"/>'],
+['gluecksbringer','Glücksbringer','#1d7440','<path d="M24 23c-9 2-15-2-13-8 2-5 8-5 10-1 0-6 6-9 10-5 4 5 0 11-7 14zM24 23c8-5 15-3 15 3 0 5-6 7-10 4 2 5-1 9-5 8-5-1-6-8 0-15zM24 25c-2 8-6 14-11 19"/>'],
+['jugendfeuerwerk','Jugendfeuerwerk','#b84300','<path d="M8 42l19-19M31 6v7M31 25v7M18 19h7M37 19h7M22 10l5 5M40 10l-5 5M40 28l-5-5"/>'],
+['leuchtfeuerwerk','Leuchtfeuerwerk / Böller','#3a1a5e','<path d="M17 24h14l6 20H11zM24 18V5M17 18L11 8M31 18l6-10M14 35h20"/>'],
+['plueschtiere','Plüschtiere','#a12767','<circle cx="24" cy="27" r="15"/><circle cx="11" cy="13" r="6"/><circle cx="37" cy="13" r="6"/><path d="M18 24v1M30 24v1M20 32c2 3 6 3 8 0M24 29v3"/>'],
+['raketen','Raketen','#124c8c','<path d="M24 3c6 5 8 11 8 16v10H16V19c0-5 2-11 8-16zM16 23l-6 9h6M32 23l6 9h-6M24 33v12M16 19h16"/>']];
+const KN=Object.fromEntries(KAT.map(k=>[k[0],k[1]]));
+const LS='meine-kasse-1';
+let S={korb:{},rab:null,frei:[],out:[],vk:{},art:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(LS))||{})}catch{}
+let lokalOk=true,db=null,flushing=false,kat=null,tab='verkauf',dbFehler='',tt;
+const speichern=()=>{try{localStorage.setItem(LS,JSON.stringify(S));lokalOk=true}catch{lokalOk=false}};
+const neuId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const tagVon=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const zeit=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+
+// Daten: Grundliste + eigene Änderungen
+const artikel=()=>{const m=new Map(BASIS.map(p=>[p.id,p]));for(const[id,a]of Object.entries(S.art))m.set(id,{...m.get(id),...a,id});
+ return[...m.values()].filter(p=>!p.weg&&p.n).sort((a,b)=>a.n.localeCompare(b.n,'de',{numeric:true}))};
+// Lager: gezählte Menge (lq, gezählt um lt) minus alles, was seither verkauft und nicht storniert wurde
+function lager(){const m=new Map();for(const p of artikel())if(Number.isFinite(p.lq))m.set(p.id,{da:p.lq,weg:0,lt:p.lt||0});
+ for(const v of Object.values(S.vk))if(!v.storno)for(const x of v.z){const l=m.get(x.id);if(l&&v.t>l.lt){l.da-=x.q;l.weg+=x.q}}return m}
+const lagerSetzen=(id,q)=>schreib('artikel/'+id,{...S.art[id],lq:q,lt:Date.now()});
+const alleArt=()=>new Map(artikel().map(p=>[p.id,p]));
+const schreib=(pfad,data)=>{S.out=S.out.filter(o=>o.pfad!==pfad);S.out.push({pfad,data,k:neuId()});
+ const[c,id]=pfad.split('/');S[c==='verkaeufe'?'vk':'art'][id]=data;speichern();flush()};
+async function flush(){if(!db||flushing)return;flushing=true;
+ try{while(S.out.length){const o=S.out[0];await db.doc(o.pfad).set(o.data);S.out=S.out.filter(x=>x.k!==o.k);speichern()}dbFehler=''}
+ catch(e){dbFehler=e.code==='quota_exceeded'?'Speicher voll':'Keine Verbindung'}
+ flushing=false;status()}
+function status(){$('status').textContent=lokalOk?'Auf diesem Handy gespeichert.':'Achtung: Speichern klappt nicht mehr, der Speicher ist voll oder gesperrt. Bitte sofort eine Sicherung machen.'}
+function abo(c,feld){let q=db.collection(c);if(c==='verkaeufe')q=q.orderBy('t','desc').limit(1000);
+ q.onSnapshot(s=>{const m=s.metadata.fromCache?{...S[feld]}:{};s.docs.forEach(d=>m[d.id]=d.data());
+  for(const o of S.out){const[a,id]=o.pfad.split('/');if(a===c)m[id]=o.data}
+  S[feld]=m;speichern();zeichne()},()=>{dbFehler='Keine Verbindung';status()})}
+(async()=>{try{db=await window.claude?.use?.('db')||null}catch{}
+ if(db){abo('verkaeufe','vk');abo('artikel','art');flush()}status()})();
+setInterval(flush,20000);addEventListener('online',flush);
+
+// Warenkorb
+function korb(){const a=alleArt(),z=[];for(const[id,q]of Object.entries(S.korb)){const p=a.get(id);if(p&&p.p!=null&&q>0)z.push({id,n:p.n,p:p.p,q,c:p.c})}
+ S.frei.forEach(f=>z.push({id:f.id,n:f.n,p:f.p,q:f.q,c:''}));
+ const zw=z.reduce((s,x)=>s+x.p*x.q,0),r=S.rab?Math.min(zw,S.rab.art==='%'?Math.round(zw*S.rab.w/100):S.rab.w):0;
+ return{z,zw,r,sum:zw-r,n:z.reduce((s,x)=>s+x.q,0)}}
+function menge(id,d){const f=S.frei.find(x=>x.id===id);if(f){f.q+=d;S.frei=S.frei.filter(x=>x.q>0)}else{S.korb[id]=(S.korb[id]||0)+d;if(S.korb[id]<1)delete S.korb[id]}speichern()}
+const leeren=()=>{S.korb={};S.frei=[];S.rab=null;speichern()};
+const pic=p=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(p.b||'')?`<span class="pic" style="background-image:url(${p.b});background-size:cover"></span>`:p.i==null?`<span class="pic">${esc((p.n||'?').trim()[0]||'?')}</span>`:`<span class="pic" style="background-image:url(bilder.jpg);background-position:${p.i%SPRITE.cols/(SPRITE.cols-1)*100}% ${Math.floor(p.i/SPRITE.cols)/(SPRITE.rows-1)*100}%"></span>`;
+const qty=(id,q)=>q?`<span class="q"><button data-m="-1" data-id="${esc(id)}" aria-label="Eins weniger">−</button><span class="num">${q}</span><button data-m="1" data-id="${esc(id)}" aria-label="Eins mehr">+</button></span>`:'';
+const preis=p=>p.p==null?'<span class="rot">Preis fehlt</span>':eur(p.p);
+const zeile=(p,L)=>{const l=L.get(p.id),q=S.korb[p.id]||0,r=l&&l.da-q;return`<div class="p"><button class="add" ${p.p==null?`data-ed="${esc(p.id)}"`:`data-m="1" data-id="${esc(p.id)}"`}>${pic(p)}<span class="t"><b>${esc(p.n)}</b><span class="num">${preis(p)}</span>${l?` <span class="num ${r<=2?'rot':''}">· ${r>=0?'noch '+r:Math.abs(r)+' zu viel'}</span>`:''}</span></button>${qty(p.id,q)}</div>`};
+
+function zVerkauf(){const s=$('suche').value.trim().toLowerCase(),a=artikel(),L=lager();let h='';
+ if(s){const t=a.filter(p=>p.n.toLowerCase().includes(s));h=t.map(p=>zeile(p,L)).join('')||'<p class="leer">Kein Artikel gefunden.</p>'}
+ else if(!kat)h='<div class="cats">'+KAT.map(k=>{const n=a.filter(p=>p.c===k[0]).length;return`<button class="cat" style="background:${k[2]}" data-kat="${k[0]}"><svg viewBox="0 0 48 48" aria-hidden="true">${k[3]}</svg><span>${k[1]}<small>${n} Artikel</small></span></button>`}).join('')+'</div><button class="btn s" style="margin-top:12px" data-do="frei">Freier Betrag</button>';
+ else{const t=a.filter(p=>p.c===kat);h=`<div class="head"><button class="back" data-do="zurueck" aria-label="Zurück zu den Kategorien">←</button><h2>${KN[kat]}</h2></div>`+(t.map(p=>zeile(p,L)).join('')||'<div class="leer"><p>Hier ist noch kein Artikel.</p><button class="btn" data-do="neu">Artikel anlegen</button></div>')}
+ $('vk').innerHTML=h}
+function zBar(){const k=korb();$('bn').textContent=k.n?`Warenkorb (${k.n})`:'Warenkorb leer';$('bs').textContent=eur(k.sum);$('korbauf').disabled=!k.n;$('bar').hidden=tab!=='verkauf'}
+const tagesListe=()=>Object.entries(S.vk).map(([id,v])=>({id,...v})).filter(v=>tagVon(v.t)===$('tag').value).sort((a,b)=>b.t-a.t);
+function zUmsatz(){const l=tagesListe(),g=l.filter(v=>!v.storno),su=f=>g.filter(f).reduce((s,v)=>s+v.sum,0),tg=g.reduce((s,v)=>s+(v.tip||0),0),m={};
+ g.forEach(v=>v.z.forEach(x=>{const k=x.n+'|'+x.p;(m[k]??={n:x.n,p:x.p,q:0}).q+=x.q}));
+ $('um').innerHTML=`<div class="sum">Umsatz<strong class="num">${eur(su(()=>1))}</strong><div><span>${g.length} ${g.length===1?'Verkauf':'Verkäufe'}</span></div></div><div class="tg"><span>Trinkgeld<br><small>extra, nicht im Umsatz</small></span><b class="num">${eur(tg)}</b></div>`+
+ (l.length?`<h3>Verkäufe</h3>`+l.map(v=>`<button class="row" data-vk="${esc(v.id)}"><span class="${v.storno?'void':''}">${zeit(v.t)}${v.storno?' · Storniert':''}<br><span class="mut">${esc(v.z.map(x=>x.q+'× '+x.n).join(', ').slice(0,70))}</span></span><b class="num ${v.storno?'void':''}">${eur(v.sum)}</b></button>`).join('')+
+ (g.length?`<h3>Verkaufte Artikel</h3>`+Object.values(m).sort((a,b)=>b.q-a.q).map(x=>`<div class="row"><span>${x.q}× ${esc(x.n)}<br><span class="mut num">je ${eur(x.p)}</span></span><b class="num">${eur(x.p*x.q)}</b></div>`).join(''):'')+
+ (g.some(v=>v.r)?`<p class="mut">Artikelbeträge vor Rabatt. Rabatte gesamt: ${eur(g.reduce((s,v)=>s+(v.r||0),0))}</p>`:'')+
+ (tg?`<h3>Trinkgeld</h3>`+g.filter(v=>v.tip).map(v=>`<div class="row"><span>${zeit(v.t)}</span><b class="num">${eur(v.tip)}</b></div>`).join(''):'')+
+ `<button class="btn s" style="margin-top:18px" data-do="csv">Als CSV für Excel speichern</button>`:'<p class="leer">An diesem Tag gibt es keine Verkäufe.</p>')}
+let lf='da';
+function zLager(){const L=lager(),a=artikel(),mit=a.filter(p=>L.has(p.id)),da=mit.reduce((n,p)=>n+Math.max(0,L.get(p.id).da),0),kn=mit.filter(p=>L.get(p.id).da<=2),oh=a.filter(p=>!L.has(p.id));
+ const t={da:mit,knapp:kn,ohne:oh}[lf];
+ $('lg').innerHTML=`<div class="sum" style="margin-top:0">Lagerbestand<strong class="num">${da} Stück</strong><div><span>${mit.length} Artikel</span><span>${mit.filter(p=>L.get(p.id).da<=0).length} ausverkauft</span></div></div>
+ <div class="chips">${[['da','Alle mit Bestand'],['knapp',`Fast leer (${kn.length})`],['ohne',`Ohne Menge (${oh.length})`]].map(x=>`<button data-lf="${x[0]}" aria-pressed="${lf===x[0]}">${x[1]}</button>`).join('')}</div>`+
+ (lf==='ohne'?'<p class="mut">Diese Artikel stehen nicht auf deiner Bestandsliste. Tippe einen an, um eine Menge einzutragen.</p>':'')+
+ (KAT.map(k=>{const x=t.filter(p=>p.c===k[0]);return x.length?`<h3>${k[1]}</h3>`+x.map(p=>{const l=L.get(p.id);return`<button class="row" data-lg="${esc(p.id)}"><span style="display:flex;gap:12px;align-items:center">${pic(p)}<span>${esc(p.n)}<br><span class="mut">${[p.nr&&'Nr. '+esc(p.nr),l&&l.weg&&l.weg+' verkauft'].filter(Boolean).join(' · ')||(l?'':'keine Menge')}</span></span></span><b class="lz num ${l&&l.da<=2?'rot':''}">${l?l.da:'–'}</b></button>`}).join(''):''}).join('')||'<p class="leer">Hier ist nichts.</p>')}
+function dLager(id){const p=alleArt().get(id);if(!p)return;const l=lager().get(id);
+ auf('Lagerbestand',`<div style="display:flex;gap:12px;align-items:center">${pic(p)}<span><b>${esc(p.n)}</b><br><span class="mut">${l?`${l.da} da, ${l.weg} verkauft seit der letzten Zählung`:'Noch keine Menge eingetragen'}</span></span></div>
+ <label>Wie viele sind jetzt da?<input id="lm" inputmode="numeric" autocomplete="off" value="${l?l.da:''}"></label><div class="chips">${[-1,1,5,10,50].map(n=>`<button data-lp="${n}">${n>0?'+'+n:'−1'}</button>`).join('')}</div><p id="lf" class="mut" role="alert"></p><button class="btn" data-do="lagerok" data-x="${esc(id)}">Speichern</button>`)}
+function zArtikel(){const a=artikel();$('al').innerHTML=KAT.map(k=>{const t=a.filter(p=>p.c===k[0]);return`<h3>${k[1]}</h3>`+(t.map(p=>`<button class="row" data-ed="${esc(p.id)}"><span style="display:flex;gap:12px;align-items:center">${pic(p)}<span>${esc(p.n)}</span></span><span class="num">${preis(p)}</span></button>`).join('')||'<p class="mut">Noch keine Artikel</p>')}).join('')}
+function zeichne(){({verkauf:zVerkauf,umsatz:zUmsatz,lager:zLager,artikel:zArtikel})[tab]();zBar();status()}
+
+// Dialoge
+const D=$('dlg');const zu=()=>D.close();
+function auf(titel,h){$('dc').innerHTML=`<div class="top"><h2>${titel}</h2><button class="x" data-do="zu" aria-label="Schließen">×</button></div>`+h;D.setAttribute('aria-label',titel);if(!D.open)D.showModal();D.scrollTop=0}
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+function dKorb(){const k=korb();if(!k.n)return zu();const r=S.rab;
+ auf('Warenkorb',k.z.map(x=>`<div class="line"><span class="t"><b>${esc(x.n)}</b><span class="num">${eur(x.p*x.q)}</span></span>${qty(x.id,x.q)}</div>`).join('')+
+ `<div class="chips"><button data-do="rabatt" aria-pressed="${!!r}">${r?'Rabatt '+(r.art==='%'?r.w.toLocaleString('de-AT')+' %':eur(r.w)):'Rabatt geben'}</button><button data-do="leer">Korb leeren</button></div>`+
+ (k.r?`<p class="mut">Zwischensumme ${eur(k.zw)}, Rabatt ${eur(-k.r)}</p>`:'')+
+ `<p style="margin:16px 0 0">Zu zahlen<br><span class="big num">${eur(k.sum)}</span></p><button class="btn y" style="margin-top:14px" data-do="bar">Kassieren</button>`)}
+// Kleingeld sparen: um welchen Betrag soll ich fragen?
+const MUENZ=[200,100,50,20,10,5,2,1];let stimmtSo=false;const txt=c=>(c/100).toFixed(2).replace('.',',');
+const stueck=(c,w)=>w.reduce((n,m)=>{const k=Math.floor(c/m);c-=k*m;return n+k},0);
+const muenzen=c=>stueck(c%500,MUENZ);
+function vorschlaege(sum,geg){const c=geg-sum;if(c<=0)return[];const alt=muenzen(c),m=new Map();
+ for(const z of[50,100,200,500,1000]){const x=(z-c%z)%z;if(!x||x>=sum)continue;const neu=muenzen(c+x),gibt=stueck(x,[500,...MUENZ]),p=neu*3+gibt;
+  if(neu<alt&&p<alt*3)m.set(x,{x,geg,neu:c+x,alt:c,spart:alt-neu,p})}
+ return[...m.values()].sort((a,b)=>a.p-b.p||a.x-b.x)}
+// Liest das Kassierfenster: Schein + dazu gegebenes Kleingeld − (Einkauf + Trinkgeld)
+function betrag(){const w=i=>{const t=$(i).value.trim();return t?cent(t):0},sum=korb().sum,geg=w('geg'),dazu=w('dazu'),tip=w('tip'),ok=geg!=null&&dazu!=null&&tip!=null;
+ return{sum,geg,dazu,tip,ok,soll:sum+(tip||0),ges:(geg||0)+(dazu||0),leer:!$('geg').value.trim()}}
+function zKlein(){const b=betrag(),k=b.soll;let h='';
+ if(b.dazu)h=`<button class="btn s" style="margin-top:8px" data-do="dochnicht">Doch nichts dazu</button>`;
+ else if(b.ok){let v=[];if(b.leer){let n=[500,1000,2000,5000,10000,20000].filter(x=>x>k).slice(0,2);if(!n.length)n=[...new Set([5000,10000].map(x=>Math.ceil(k/x)*x))];
+   const da=new Set();for(const x of n){const o=vorschlaege(k,x)[0];if(o&&!da.has(o.x)){da.add(o.x);v.push(o)}}}else v=vorschlaege(k,b.geg).slice(0,2);
+  if(v.length)h='<p>Kleingeld sparen</p>'+v.map(o=>`<button class="frag" data-frag="${o.x}" data-von="${o.geg}"><span><b>„Haben Sie ${eur(o.x)}?“</b><br><span class="mut">${b.leer?'Bei '+eur(o.geg)+': ':''}${eur(o.neu)} zurück statt ${eur(o.alt)}, ${o.spart} ${o.spart===1?'Münze':'Münzen'} weniger</span></span><i>Ja</i></button>`).join('')}
+ $('klein').innerHTML=h;
+ const v=[...new Set([k,...[500,1000,2000,5000,10000].map(x=>Math.ceil(k/x)*x)])].slice(0,6);
+ $('scheine').innerHTML=v.map((c,i)=>`<button data-geg="${c}">${i?eur(c):'Passend'}</button>`).join('');
+ const t=[...new Set([100,500,1000].map(x=>Math.ceil((b.sum+1)/x)*x))],rest=b.ges-b.sum;
+ $('tipps').innerHTML=(b.ok&&rest>0?`<button data-do="stimmt" aria-pressed="${stimmtSo}">Stimmt so (${eur(rest)})</button>`:'')+t.map(x=>`<button data-tip="${x-b.sum}" aria-pressed="${!stimmtSo&&b.tip===x-b.sum}">Auf ${eur(x)}</button>`).join('')+(b.tip?'<button data-do="tipweg">Kein Trinkgeld</button>':'');
+ $('soll').textContent=b.tip?`Mit ${eur(b.tip)} Trinkgeld: ${eur(b.soll)}`:''}
+// Schein oder Kleingeld geändert: „Stimmt so“ gilt dann nicht mehr
+function neuGeg(){if(stimmtSo){stimmtSo=false;$('tip').value=''}rueck()}
+function dBar(){stimmtSo=false;
+ auf('Kassieren',`<span class="big num">${eur(korb().sum)}</span><div id="soll" class="mut"></div><div class="pair" style="margin-top:0"><label>Gegeben (€)<input id="geg" inputmode="decimal" placeholder="z. B. 50" autocomplete="off"></label><label>Kunde gibt dazu (€)<input id="dazu" inputmode="decimal" placeholder="z. B. 1,20" autocomplete="off"></label></div><div class="chips" id="scheine"></div><div id="klein" aria-live="polite"></div><label>Trinkgeld (€)<input id="tip" inputmode="decimal" placeholder="Betrag oder unten antippen" autocomplete="off"></label><div class="chips" id="tipps"></div><div id="unten"><div class="ret"><span id="rt">Rückgeld</span><b class="num" id="rg">–</b></div><button class="btn" id="fertig" style="margin-top:10px" data-do="barok">Verkauf abschließen</button></div>`);rueck()}
+function rueck(){zKlein();const b=betrag(),nurDazu=b.leer&&$('dazu').value.trim()!=='',d=!b.ok||b.leer?null:b.ges-b.soll;$('rt').textContent=d<0?'Es fehlen noch':nurDazu?'Bitte „Gegeben“ eintragen':'Rückgeld';$('rg').textContent=d==null?'–':eur(Math.abs(d));$('fertig').disabled=!b.ok||nurDazu||d<0}
+function abschluss(geg,tip){const k=korb();if(!k.n)return;const id=neuId(),ruck=geg?geg-k.sum-tip:0;
+ schreib('verkaeufe/'+id,{t:Date.now(),art:'bar',z:k.z,zw:k.zw,r:k.r,sum:k.sum,tip:tip||0,geg:geg??null,storno:false});leeren();kat=null;$('suche').value='';zu();zeichne();scrollTo(0,0);
+ toast(eur(k.sum)+' verbucht'+(tip?', Trinkgeld '+eur(tip):'')+(ruck>0?', Rückgeld '+eur(ruck):''))}
+// Produktbild: quadratisch zuschneiden und verkleinern, hochgeladen wird erst beim Speichern
+let bild=null,bildUrl='';const bildWeg=()=>{if(bildUrl)URL.revokeObjectURL(bildUrl);bild=null;bildUrl=''};
+async function bildWahl(f){if(!f)return;$('af').textContent='';const u=URL.createObjectURL(f);
+ try{const im=new Image();im.src=u;await im.decode();const g=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,200,200);x.drawImage(im,(im.naturalWidth-g)/2,(im.naturalHeight-g)/2,g,g,0,0,200,200);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.8));if(!b)throw 0;if(!$('vor'))return;bildWeg();bild=b;bildUrl=URL.createObjectURL(b);
+  $('vor').innerHTML=`<span class="pic" style="background-image:url(${bildUrl});background-size:cover"></span>`;$('bt').textContent='Anderes Bild wählen'}
+ catch{if($('af'))$('af').textContent='Dieses Bild kann nicht geöffnet werden. Bitte ein anderes wählen.'}finally{URL.revokeObjectURL(u)}}
+async function hochladen(b){const a=await window.claude?.use?.('assets');if(!a)throw{code:'weg'};
+ try{return(await a.upload(b)).id}catch(e){if(e.code!=='store_unavailable')throw e;await new Promise(o=>setTimeout(o,1200));return(await a.upload(b)).id}}
+function dArt(id){bildWeg();const p=id?alleArt().get(id):null;auf(p?'Artikel bearbeiten':'Neuer Artikel',`<div class="foto"><span id="vor">${p?pic(p):'<span class="pic"><svg viewBox="0 0 48 48" width="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg></span>'}</span><label class="btn s"><span id="bt">${p&&(p.b||p.i!=null)?'Anderes Bild wählen':'Bild hinzufügen'}</span><input id="bi" type="file" accept="image/*"></label></div><label>Name<input id="an" maxlength="80" value="${esc(p?.n||'')}"></label><label>Preis (€)<input id="ap" inputmode="decimal" value="${p&&p.p!=null?(p.p/100).toFixed(2).replace('.',','):''}"></label><label>Kategorie<select id="ak">${KAT.map(k=>`<option value="${k[0]}"${(p?.c||kat)===k[0]?' selected':''}>${k[1]}</option>`).join('')}</select></label><p id="af" class="mut" role="alert"></p><button class="btn" data-do="artok" data-x="${esc(id||'')}">Speichern</button>${p?`<button class="btn s" style="margin-top:10px" data-do="artweg" data-x="${esc(id)}">Artikel löschen</button>`:''}`)}
+function dVk(id){const v=S.vk[id];if(!v)return;auf('Verkauf '+zeit(v.t),v.z.map(x=>`<div class="row"><span>${x.q}× ${esc(x.n)}</span><span class="num">${eur(x.p*x.q)}</span></div>`).join('')+(v.r?`<div class="row"><span>Rabatt</span><span class="num">${eur(-v.r)}</span></div>`:'')+`<p>${v.geg?'Gegeben '+eur(v.geg)+', Rückgeld '+eur(v.geg-v.sum-(v.tip||0))+'<br>':''}<span class="big num">${eur(v.sum)}</span>${v.tip?'<br><span class="mut">Trinkgeld extra: '+eur(v.tip)+'</span>':''}</p><button class="btn s" data-do="storno" data-x="${esc(id)}">${v.storno?'Storno rückgängig machen':'Verkauf stornieren'}</button>`)}
+let rArt='%';
+function dRab(){rArt=S.rab?.art||'%';auf('Rabatt',`<div class="chips"><button data-ra="%" aria-pressed="${rArt==='%'}">Prozent</button><button data-ra="€" aria-pressed="${rArt==='€'}">Betrag in €</button></div><label>Wert<input id="rw" inputmode="decimal" autocomplete="off" value="${S.rab?String(rArt==='%'?S.rab.w:S.rab.w/100).replace('.',','):''}"></label><p id="rf" class="mut" role="alert"></p><div class="pair"><button class="btn s" data-do="rabweg">Kein Rabatt</button><button class="btn" data-do="rabok">Übernehmen</button></div>`)}
+async function csv(){const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',d=c=>(c/100).toFixed(2).replace('.',',');
+ const r=['Datum;Uhrzeit;Status;Artikel;Menge;Einzelpreis;Betrag'];
+ tagesListe().reverse().forEach(v=>{const a=[tagVon(v.t),zeit(v.t),v.storno?'Storniert':'OK'];v.z.forEach(x=>r.push([...a,q(x.n),x.q,d(x.p),d(x.p*x.q)].join(';')));if(v.r)r.push([...a,'Rabatt',1,d(-v.r),d(-v.r)].join(';'));});
+ const tl=tagesListe().reverse().filter(v=>v.tip&&!v.storno);if(tl.length){r.push('','Trinkgeld (extra)','Datum;Uhrzeit;Betrag');tl.forEach(v=>r.push([tagVon(v.t),zeit(v.t),d(v.tip)].join(';')))}
+ try{const dl=await window.claude?.use?.('downloads');if(!dl)throw 0;await dl.save({filename:'kasse-'+$('tag').value+'.csv',data:'\ufeff'+r.join('\r\n')});}catch{toast('Datei wurde nicht gespeichert')}}
+
+const TUN={zu,zurueck(){kat=null;zeichne();scrollTo(0,0)},neu:()=>dArt(),rabatt:dRab,bar:dBar,barok:()=>{const b=betrag();if(!$('fertig').disabled)abschluss(b.geg?b.ges:null,b.tip)},csv,
+ leer(){leeren();zu();zeichne()},
+ dochnicht(){$('dazu').value='';neuGeg()},
+ stimmt(){const b=betrag();$('tip').value=txt(b.ges-b.sum);stimmtSo=true;rueck()},
+ tipweg(){$('tip').value='';stimmtSo=false;rueck()},
+ frei:()=>auf('Freier Betrag','<label>Bezeichnung<input id="fn" maxlength="60" value="Sonstiges"></label><label>Betrag (€)<input id="fp" inputmode="decimal" autocomplete="off"></label><p id="ff" class="mut" role="alert"></p><button class="btn" data-do="freiok">In den Warenkorb</button>'),
+ freiok(){const p=cent($('fp').value);if(!p)return $('ff').textContent='Bitte einen gültigen Betrag eingeben, z. B. 4,90.';S.frei.push({id:'frei'+neuId(),n:$('fn').value.trim()||'Sonstiges',p,q:1});speichern();zu();zeichne()},
+ rabweg(){S.rab=null;speichern();zBar();dKorb()},
+ rabok(){const c=cent($('rw').value);if(!c||(rArt==='%'&&c>10000))return $('rf').textContent='Bitte einen gültigen Wert eingeben.';S.rab={art:rArt,w:rArt==='%'?c/100:c};speichern();zBar();dKorb()},
+ lagerok(b){const t=$('lm').value.trim();if(!/^-?\d{1,5}$/.test(t))return $('lf').textContent='Bitte eine ganze Zahl eingeben.';const l=lager().get(b.dataset.x);if(!l||l.da!==+t)lagerSetzen(b.dataset.x,+t);zu();zeichne();toast('Lagerbestand gespeichert')},
+ async artok(b){const n=$('an').value.trim(),p=cent($('ap').value),c=$('ak').value,id=b.dataset.x||neuId();if(!n||p==null)return $('af').textContent='Bitte Name und Preis eingeben, z. B. 4,90.';
+  let bid=S.art[id]?.b||null;if(bild){b.disabled=true;b.textContent='Bild wird gespeichert …';
+   try{bid=await hochladen(bild)}catch(e){if(b.isConnected){b.disabled=false;b.textContent='Speichern';$('af').textContent=e.code==='quota_or_state'?'Der Bildspeicher ist voll.':'Das Bild konnte nicht gespeichert werden. Bitte prüfe die Internetverbindung und versuche es noch einmal.'}return}}
+  schreib('artikel/'+id,{...S.art[id],n,p,c,b:bid});if(b.isConnected){bildWeg();zu()}zeichne();toast('Artikel gespeichert')},
+ artweg(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Wirklich löschen?';return}const p=alleArt().get(b.dataset.x);schreib('artikel/'+b.dataset.x,{...S.art[b.dataset.x],n:p.n,p:p.p,c:p.c,weg:true});delete S.korb[b.dataset.x];speichern();zu();zeichne();toast('Artikel gelöscht')},
+ storno(b){const id=b.dataset.x,v=S.vk[id];if(!v.storno&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Wirklich stornieren?';return}schreib('verkaeufe/'+id,{...v,storno:!v.storno});
+  const aa=alleArt();for(const x of v.z){const p=aa.get(x.id);if(p&&Number.isFinite(p.lq)&&v.t<=(p.lt||0))schreib('artikel/'+x.id,{...S.art[x.id],lq:p.lq+(v.storno?-x.q:x.q)})}zu();zeichne();toast(v.storno?'Storno rückgängig gemacht':'Verkauf storniert')}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===D)return zu();if(!b)return;const d=b.dataset;
+ if(d.tab){tab=d.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));['verkauf','umsatz','lager','artikel'].forEach(t=>$(t).hidden=t!==tab);if(tab==='umsatz')$('tag').value=tagVon(Date.now());if(tab==='verkauf')kat=null;zeichne();scrollTo(0,0)}
+ else if(d.kat){kat=d.kat;zeichne();scrollTo(0,0)}
+ else if(d.m){menge(d.id,+d.m);const l=d.m>0&&lager().get(d.id);if(l&&(S.korb[d.id]||0)>l.da)toast('Laut Lager '+(l.da>0?'nur noch '+l.da+' da':'keine mehr da'));zeichne();if(D.open)dKorb()}
+ else if(d.ed)dArt(d.ed);else if(d.lg)dLager(d.lg);else if(d.lf){lf=d.lf;zLager()}
+ else if(d.lp){const i=$('lm');i.value=(parseInt(i.value,10)||0)+ +d.lp}
+ else if(d.vk)dVk(d.vk);
+ else if(d.frag){$('geg').value=txt(+d.von);$('dazu').value=txt(+d.frag);neuGeg()}
+ else if(d.tip){stimmtSo=false;$('tip').value=txt(+d.tip);rueck()}
+ else if(d.geg){$('geg').value=txt(+d.geg);neuGeg()}
+ else if(d.ra){rArt=d.ra;document.querySelectorAll('[data-ra]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if(b.id==='korbauf')dKorb();else if(b.id==='neu')dArt();
+ else if(d.do)TUN[d.do](b)});
+document.addEventListener('input',e=>{if(e.target.id==='geg'||e.target.id==='dazu')neuGeg();if(e.target.id==='tip'){stimmtSo=false;rueck()};if(e.target.id==='suche')zVerkauf()});
+document.addEventListener('change',e=>{if(e.target.id==='bi'){bildWahl(e.target.files[0]);e.target.value=''}});
+$('bsich').addEventListener('click',()=>sichern({filename:'kasse-sicherung-'+tagVon(Date.now())+'.json',data:JSON.stringify({app:'meine-kasse',vk:S.vk,art:S.art})}).catch(()=>toast('Sicherung wurde nicht gespeichert')));
+$('blad').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text()),o=x=>x&&typeof x==='object'&&!Array.isArray(x);if(d.app!=='meine-kasse'||!o(d.vk)||!o(d.art)||!Object.values(d.vk).every(v=>Number.isFinite(v.t)&&Number.isFinite(v.sum)&&Array.isArray(v.z))||!Object.values(d.art).every(a=>o(a)&&(a.n===undefined||typeof a.n==='string')&&(a.p==null||Number.isFinite(a.p))&&(a.lq==null||Number.isFinite(a.lq))))throw 0;
+  const n=Object.keys(d.vk).filter(k=>!S.vk[k]).length;S.vk={...d.vk,...S.vk};S.art={...d.art,...S.art};speichern();zeichne();toast('Sicherung geladen, '+n+' Verkäufe ergänzt')}catch{toast('Das ist keine Sicherung dieser Kasse')}});
+$('tag').addEventListener('change',zUmsatz);$('tag').value=tagVon(Date.now());
+speichern();zeichne();
+}
+</script></body></html>
